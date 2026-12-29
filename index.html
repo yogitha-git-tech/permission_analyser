@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>App Permission Risk Analyzer</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="layout">
+    <div class="left">
+      <h1>🛡️ App Permission<br>Risk Analyzer</h1>
+      <p class="tagline">Do you know what an app can access on your phone?</p>
+      <div class="feature">💬 <b>SMS Risk</b><span>OTP and private messages</span></div>
+      <div class="feature">👥 <b>Contacts Risk</b><span>Your friends and family numbers can be leaked</span></div>
+      <div class="feature">📍 <b>Location Tracking</b><span>It can track where you go</span></div>
+      <div class="feature">🎤 <b>Microphone Access</b><span>It can record your voice</span></div>
+      <div class="feature">📷 <b>Camera Access</b><span>It can access your photos and videos</span></div>
+      <p class="safe">✅ Safe &nbsp; ⚠️ Careful &nbsp; 🚨 Danger</p>
+    </div>
+
+    <div class="box">
+      <h2>🔍 Check Your App</h2>
+      <p>Select the permissions used by the app:</p>
+      <input type="text" id="appName" placeholder="Enter App Name">
+      <label><input type="checkbox" value="30"> 💬 SMS</label>
+      <label><input type="checkbox" value="30"> 👥 Contacts</label>
+      <label><input type="checkbox" value="20"> 📷 Camera</label>
+      <label><input type="checkbox" value="20"> 🎤 Microphone</label>
+      <label><input type="checkbox" value="20"> 📍 Location</label>
+      <label><input type="checkbox" value="10"> 🗂️ Storage</label>
+      <label><input type="checkbox" value="5"> 🌐 Internet</label>
+      <button onclick="analyze()">🔍 Analyze Risk</button>
+    </div>
+
+    <div class="result-box">
+      <h2>📊 Your Result</h2>
+      <h2 id="result">Waiting...</h2>
+      <div class="bar-bg"><div id="bar"></div></div>
+      <ul id="reasons"></ul>
+      <p id="tip">Select permissions and click Analyze Risk to see your result here.</p>
+      <p class="popular-title">Popular Apps:</p>
+      <div class="popular">
+        <button type="button" onclick="selectApp('WhatsApp', ['Contacts','Camera','Microphone','Storage','Internet'])">💬 WhatsApp</button>
+        <button type="button" onclick="selectApp('Instagram', ['Contacts','Camera','Microphone','Location','Storage','Internet'])">📸 Instagram</button>
+        <button type="button" onclick="selectApp('Telegram', ['Contacts','Camera','Microphone','Location','Storage','Internet'])">✈️ Telegram</button>
+        <button type="button" onclick="selectApp('Snapchat', ['Contacts','Camera','Microphone','Location','Storage','Internet'])">👻 Snapchat</button>
+      </div>
+      <button type="button" class="reset-btn" onclick="resetApp()">🔄 Reset</button>
+    </div>
+  </div>
+  <script src="script.js"></script>
+  <nav style="position:fixed; top:0; left:0; right:0; z-index:999; display:flex; justify-content:space-between; align-items:center; padding:14px 22px; background:rgba(2,6,23,0.9); border-bottom:1px solid rgba(56,189,248,0.4); backdrop-filter:blur(10px);">
+    <strong style="color:white; font-size:18px;">🛡️ App Privacy Checker</strong>
+    <button onclick="window.location.href='profile.html'" style="width:auto; margin:0; padding:9px 18px; animation:none;">👤 Profile</button>
+  </nav>
+  <style>
+    body { padding-top: 84px !important; }
+    nav button {
+      background: #38bdf8 !important;
+      color: #082f49 !important;
+    }
+  </style>
+  <script>
+    if (localStorage.getItem("loggedIn") !== "yes") {
+      window.location.href = "login.html";
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login | App Privacy Checker</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .login-box {
+      position:relative; z-index:1; width:100%; max-width:400px;
+      padding:35px 30px; border-radius:24px; text-align:center;
+      background:rgba(15,23,42,0.92);
+      border:2px solid rgba(56,189,248,0.55);
+      box-shadow:0 0 30px rgba(56,189,248,0.35);
+    }
+    .login-box h1 { margin:0 0 8px; font-size:34px; }
+    .login-box p { color:#cbd5e1; margin-bottom:25px; }
+    .login-box input {
+      width:100%; padding:13px; margin-bottom:15px;
+      border-radius:12px; border:2px solid transparent;
+      font-size:16px; outline:none; box-sizing:border-box;
+    }
+    .login-box input:focus { border-color:#38bdf8; }
+    #msg { font-weight:bold; min-height:22px; margin-bottom:10px; }
+    .signup-btn { background:transparent; color:#38bdf8; border:1px solid #38bdf8; box-shadow:none; animation:none; }
+    .forgot { display:block; margin-top:16px; color:#38bdf8; cursor:pointer; font-weight:bold; }
+  </style>
+</head>
+<body>
+  <main class="login-box">
+    <h1>🛡️ Welcome</h1>
+    <p>App Privacy Checker</p>
+
+    <input type="email" id="email" placeholder="Email ID">
+    <input type="text" id="username" placeholder="Username (for sign up only)">
+    <input type="password" id="password" placeholder="Password (minimum 6 characters)">
+
+    <div id="msg"></div>
+    <button id="loginBtn">Login</button>
+    <button id="signupBtn" class="signup-btn">Create Account</button>
+    <a id="forgotBtn" class="forgot">Forgot Password?</a>
+  </main>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import {
+      getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword,
+      sendPasswordResetEmail, updateProfile
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyDw-Gh7B5rppPbQHEmwa1cBgY2EEsJGBtQ",
+      authDomain: "app-privacy-checker.firebaseapp.com",
+      projectId: "app-privacy-checker",
+      storageBucket: "app-privacy-checker.firebasestorage.app",
+      messagingSenderId: "548610585233",
+      appId: "1:548610585233:web:8ce7567a33d6ac57304530",
+      measurementId: "G-JCKGVP9RW4"
+    };
+
+    const auth = getAuth(initializeApp(firebaseConfig));
+    const msg = document.getElementById("msg");
+
+    const showMsg = (text, color) => {
+      msg.textContent = text;
+      msg.style.color = color;
+    };
+    const getData = () => ({
+      email: document.getElementById("email").value.trim(),
+      username: document.getElementById("username").value.trim(),
+      password: document.getElementById("password").value
+    });
+    const errorText = (error) => {
+      if (error.code === "auth/email-already-in-use") return "An account with this email already exists.";
+      if (error.code === "auth/invalid-email") return "Please enter a valid email address.";
+      if (error.code === "auth/weak-password") return "Password must be at least 6 characters.";
+      if (error.code === "auth/invalid-credential") return "Invalid email or password.";
+      return "Something went wrong. Please try again.";
+    };
+
+    document.getElementById("signupBtn").onclick = async () => {
+      const { email, username, password } = getData();
+      if (!email || !username || !password) return showMsg("Please fill in all fields.", "#f87171");
+      try {
+        const result = await createUserWithEmailAndPassword(auth, email, password);
+        await updateProfile(result.user, { displayName: username });
+        showMsg("Account created successfully. Please log in.", "#4ade80");
+      } catch (error) {
+        showMsg(errorText(error), "#f87171");
+      }
+    };
+
+    document.getElementById("loginBtn").onclick = async () => {
+      const { email, password } = getData();
+      if (!email || !password) return showMsg("Please enter your email and password.", "#f87171");
+      try {
+        const result = await signInWithEmailAndPassword(auth, email, password);
+        localStorage.setItem("loggedIn", "yes");
+        localStorage.setItem("currentUser", result.user.displayName || result.user.email);
+        localStorage.setItem("currentEmail", result.user.email);
+        window.location.href = "index.html";
+      } catch (error) {
+        showMsg(errorText(error), "#f87171");
+      }
+    };
+
+    document.getElementById("forgotBtn").onclick = async () => {
+      const { email } = getData();
+      if (!email) return showMsg("Enter your email first, then click Forgot Password.", "#f87171");
+      try {
+        await sendPasswordResetEmail(auth, email);
+        showMsg("Password reset link sent. Check your email inbox.", "#4ade80");
+      } catch (error) {
+        showMsg(errorText(error), "#f87171");
+      }
+    };
+  </script>
+</body>
+</html>
